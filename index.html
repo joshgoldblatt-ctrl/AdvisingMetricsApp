@@ -1,12 +1,39 @@
 <!--
 ================================================================================
   App:          LaGuardia Advising Metrics App
-  Version:      9.0
-  Released:     December 7, 2026
+  Version:      9.1
+  Released:     December 20, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v9.1   2026-12-20
+    - Session Enrollment picker, added to the bar above the results next
+      to Population and Advisor Assignment. Why: Josh wants to see advising
+      coverage for students enrolled only in Session I, only in Session II,
+      or in both. The picker reads the "Session Enrollment" column that
+      Caseload Generator 4.7 writes (Session I only / Session II only /
+      Both sessions / Other session / Withdrawn). Options:
+        All students (default) - no session filtering
+        Session I only         - Session I and nothing in Session II
+        Session II only        - Session II and nothing in Session I
+        Both sessions          - enrolled in both
+        Any Session I          - Session I only + Both sessions
+        Any Session II         - Session II only + Both sessions
+      "Other session" and "Withdrawn" students appear only under All
+      students. Applied in applyPopulationToggles() with the two existing
+      toggles (sessionMode), so it shapes filteredData and every tab, the
+      Excel reports and the student CSV follow it.
+    - A caseload file without the column (any file made before generator
+      4.7) hides the picker and behaves exactly as 9.0.
+    - Both Tableau exports gain a "Session Enrollment" column as the last
+      column (blank when the caseload file has no such column). Like
+      Population and Advisor Assignment, the picker does not narrow the
+      Tableau exports; withFullPopulation() now also swaps in the full rows
+      when a session option is chosen. Older exports union as null.
+    - No calculation changed. With the picker on All students, every
+      on-screen number matches 9.0, and the Tableau exports match 9.0 apart
+      from the added last column.
   v9.0   2026-12-07
     - UI moved to the LaGuardia Standard Design, Mono (no logic, ID, or
       export changes):
@@ -490,7 +517,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Advising Metrics App - Version 9.0</title>
+    <title>LaGuardia Advising Metrics App - Version 9.1</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -772,8 +799,8 @@ input[type=checkbox]{accent-color:var(--ink)}
                     <p class="subtitle">Advising coverage by office and advisor from a caseload file and a Navigate appointment report, with Tableau exports.</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>9.0</span>
-                    <b>Released:</b><span>December 7, 2026</span>
+                    <b>Version:</b><span>9.1</span>
+                    <b>Released:</b><span>December 20, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
@@ -787,6 +814,10 @@ input[type=checkbox]{accent-color:var(--ink)}
             <div id="update-history-panel" class="info-panel" style="display: none;">
 
                 <h3 style="color: var(--ink); margin: 0 0 20px 0; font-size: 18px;">Update history</h3>
+
+                <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.1 — December 20, 2026</h4>
+                <p style="margin: 0 0 4px 0;"><strong>Session Enrollment picker</strong> — The bar above the results has a third setting that narrows the analysis by session: <em>All students</em> (default), <em>Session I only</em>, <em>Session II only</em>, <em>Both sessions</em>, <em>Any Session I</em> (Session I only plus Both) or <em>Any Session II</em> (Session II only plus Both). It needs a caseload file from Caseload Generator 4.7 or later, which carries a <code>Session Enrollment</code> column; with older files the picker is hidden. Students marked Other session (12W, 3W1, 3W2 or PCL only) or Withdrawn appear only under All students.</p>
+                <p style="margin: 0 0 4px 0;"><strong>Tableau exports</strong> — Both Tableau exports have a new last column, <code>Session Enrollment</code>. The exports still include everyone, whatever the picker shows.</p>
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.0 — December 7, 2026</h4>
                 <p style="margin: 0 0 4px 0;"><strong>Mono design</strong> — The interface now follows the LaGuardia Standard Design, Mono: black, gray and white with one blue accent, IBM Plex type, square bordered panels on a gray page, and light and dark themes that follow your system setting. Rate bars use a gray ramp with the total in blue, and the By Date office breakout separates offices with gray shades and hatch patterns. No calculations, IDs, or export files changed.</p>
@@ -995,6 +1026,7 @@ input[type=checkbox]{accent-color:var(--ink)}
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Data filters</h4>
                 <p style="margin: 0 0 8px 0;">Filters allow you to narrow the analysis to specific subsets of students or appointments. All filters are multi-select — you can pick any combination of values. When applied, the entire analysis recalculates using only the matching data. The <strong>Student Type</strong> filter operates on the caseload data and filters students by their individual Student Type value (New, Transfer, Continuing, Readmit, Not Found). This is different from the Student Type grouping used in breakout charts, which combines types into groups.</p>
+                <p style="margin: 0 0 8px 0;"><strong>Session Enrollment (v9.1)</strong> — Read from the caseload file's <code>Session Enrollment</code> column (Caseload Generator 4.7 or later), which reflects the day the Navigate export was run. <em>Session I only</em>, <em>Session II only</em> and <em>Both sessions</em> do not overlap. <em>Any Session I</em> is Session I only plus Both sessions; <em>Any Session II</em> is Session II only plus Both sessions. Students marked Withdrawn or Other session are counted only under <em>All students</em>. The Tableau exports carry the column and always include everyone.</p>
                 <p style="margin: 0 0 8px 0;"><strong>Population and Advisor Assignment (v8.15)</strong> — The bar above the results applies before the other filters. With <em>IR roster only</em>, students whose Admit Type is "Not Found" are left out. With <em>Professional advisor only</em>, Health Sciences, Paramedic, and No Assigned Office assignments are removed, so those offices do not appear and students assigned only to them are not counted. The Tableau exports always include everyone, whatever the bar shows.</p>
 
             </div>
@@ -1095,6 +1127,17 @@ input[type=checkbox]{accent-color:var(--ink)}
                         <button type="button" class="seg-btn active" data-val="prof" onclick="setAdvisorScopeMode('prof')">Professional advisor only</button>
                         <button type="button" class="seg-btn" data-val="all" onclick="setAdvisorScopeMode('all')">All students</button>
                     </div>
+                </div>
+                <div class="pop-group" id="session-enrollment-group" style="display:none;">
+                    <label class="pop-label" for="session-enrollment-select">Session Enrollment</label>
+                    <select id="session-enrollment-select" onchange="setSessionMode(this.value)">
+                        <option value="all" selected>All students</option>
+                        <option value="s1only">Session I only</option>
+                        <option value="s2only">Session II only</option>
+                        <option value="both">Both sessions</option>
+                        <option value="anys1">Any Session I</option>
+                        <option value="anys2">Any Session II</option>
+                    </select>
                 </div>
                 <div id="population-note" class="pop-note"></div>
             </div>
@@ -1580,8 +1623,41 @@ input[type=checkbox]{accent-color:var(--ink)}
     var advisorScopeMode = 'prof';   // 'prof' = Professional advisor only | 'all' = All students
     var NON_PROFESSIONAL_OFFICES = ['Health Sciences', 'Paramedic', 'No Assigned Office'];
     var exportFilteredData = null;
+    // v9.1: Session Enrollment picker. Reads the "Session Enrollment" column from
+    // Caseload Generator 4.7+. 'all' applies no session filtering.
+    var sessionMode = 'all';
+    var SESSION_MODE_VALUES = {
+        s1only: ['Session I only'],
+        s2only: ['Session II only'],
+        both:   ['Both sessions'],
+        anys1:  ['Session I only', 'Both sessions'],
+        anys2:  ['Session II only', 'Both sessions']
+    };
+    function sessionEnrollmentColumn(keys) {
+        return findColumn(keys, ['Session Enrollment', 'Session_Enrollment']);
+    }
+    // Student ID -> Session Enrollment value, for the Tableau exports.
+    function buildSessionEnrollmentMap() {
+        var map = {};
+        if (!caseloadData || !caseloadData.length) return map;
+        var keys = Object.keys(caseloadData[0]);
+        var sCol = sessionEnrollmentColumn(keys);
+        if (!sCol) return map;
+        var idCol = getColumnMappings(caseloadData[0]).studentId;
+        for (var i = 0; i < caseloadData.length; i++) {
+            var sid = String(caseloadData[i][idCol] === null || caseloadData[i][idCol] === undefined ? '' : caseloadData[i][idCol]).trim();
+            var v = caseloadData[i][sCol];
+            if (sid) map[sid] = (v === null || v === undefined) ? '' : String(v).trim();
+        }
+        return map;
+    }
 
     function applyPopulationToggles(row, cols) {
+        if (sessionMode !== 'all' && cols.sessionEnrollment) {
+            var sv = row[cols.sessionEnrollment];
+            sv = (sv === null || sv === undefined) ? '' : String(sv).trim();
+            if (SESSION_MODE_VALUES[sessionMode].indexOf(sv) === -1) return null;
+        }
         if (populationMode === 'ir' && cols.studentType &&
             String(row[cols.studentType] === null || row[cols.studentType] === undefined ? '' : row[cols.studentType]).trim() === 'Not Found') {
             return null;
@@ -1623,6 +1699,13 @@ input[type=checkbox]{accent-color:var(--ink)}
                 btns[b].className = 'seg-btn' + (btns[b].getAttribute('data-val') === groups[g][1] ? ' active' : '');
             }
         }
+        // v9.1: the session picker shows only when the caseload file has the column
+        var hasSessionCol = !!(caseloadData && caseloadData.length && sessionEnrollmentColumn(Object.keys(caseloadData[0])));
+        var sessGroup = document.getElementById('session-enrollment-group');
+        var sessSel = document.getElementById('session-enrollment-select');
+        if (!hasSessionCol && sessionMode !== 'all') sessionMode = 'all';
+        if (sessGroup) sessGroup.style.display = hasSessionCol ? '' : 'none';
+        if (sessSel) sessSel.value = sessionMode;
         var note = document.getElementById('population-note');
         if (!note) return;
         var shown = filteredData ? filteredData.length : 0;
@@ -1632,6 +1715,9 @@ input[type=checkbox]{accent-color:var(--ink)}
         txt += '. Tableau exports always include all ' + total.toLocaleString() + '.';
         if (caseloadData && caseloadData.length && !getColumnMappings(caseloadData[0]).studentType) {
             txt += ' This caseload file has no Admit Type column, so the Population setting has no effect.';
+        }
+        if (caseloadData && caseloadData.length && !hasSessionCol) {
+            txt += ' This caseload file has no Session Enrollment column (added in Caseload Generator 4.7), so the session picker is hidden.';
         }
         note.textContent = txt;
     }
@@ -1650,6 +1736,12 @@ input[type=checkbox]{accent-color:var(--ink)}
         populationMode = mode;
         rerunAfterPopulationChange();
     }
+    function setSessionMode(mode) {
+        if (mode !== 'all' && !SESSION_MODE_VALUES[mode]) mode = 'all';
+        if (mode === sessionMode) return;
+        sessionMode = mode;
+        rerunAfterPopulationChange();
+    }
     function setAdvisorScopeMode(mode) {
         if (mode === advisorScopeMode) return;
         advisorScopeMode = mode;
@@ -1659,7 +1751,7 @@ input[type=checkbox]{accent-color:var(--ink)}
     // v8.15: the Tableau exports always cover the full population. Swap in the
     // untoggled rows (and matching indexes) for the duration of the export.
     function withFullPopulation(fn) {
-        if (!filteredData || !idx || !exportFilteredData || (populationMode === 'all' && advisorScopeMode === 'all')) return fn();
+        if (!filteredData || !idx || !exportFilteredData || (populationMode === 'all' && advisorScopeMode === 'all' && sessionMode === 'all')) return fn();
         var fd = filteredData, ix = idx;
         try {
             filteredData = exportFilteredData;
@@ -2658,6 +2750,9 @@ input[type=checkbox]{accent-color:var(--ink)}
         // "Student Type" (New / Transfer / Continuing / Readmit). Accept both.
         var studentTypeColumns = ['Admit Type', 'Admission Type', 'Admit_Type', 'Student Type', 'Student_Type', 'StudentType'];
         mappings.studentType = findColumn(keys, studentTypeColumns);
+
+        // v9.1: Session Enrollment (Caseload Generator 4.7+); null when absent
+        mappings.sessionEnrollment = findColumn(keys, ['Session Enrollment', 'Session_Enrollment']);
 
         // Date
         var dateColumns = ['Reported Start Date', 'Start Date', 'Date', 'Appointment Date', 'Schedule Date'];
@@ -8698,12 +8793,15 @@ function exportForTableauCore() {
             'Enrolled Next Semester',
             'Enrollment Term',
             'Has U Service',
-            'U Services'
+            'U Services',
+            'Session Enrollment' // v9.1: last column; blank when the caseload file has none
         ];
+        var sessionMapMain = buildSessionEnrollmentMap();
 
         var csv = columns.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',') + '\n';
         for (var r = 0; r < exportRows.length; r++) {
             var rd = exportRows[r];
+            rd['Session Enrollment'] = sessionMapMain[String(rd['Student ID']).trim()] || '';
             var vals = columns.map(function(col) {
                 var v = rd[col];
                 if (v === null || v === undefined) v = '';
@@ -8870,10 +8968,13 @@ function exportUServicesForTableauCore() {
             'U Service', 'Appointment Date', 'Semester Week Number',
             'Semester Start Date', 'Semester End Date', 'Advising Period',
             'Received From Assigned Advisor',
-            'Next Semester Enrollment Status', 'Enrolled Next Semester', 'Enrollment Term'
+            'Next Semester Enrollment Status', 'Enrolled Next Semester', 'Enrollment Term',
+            'Session Enrollment' // v9.1: last column; blank when the caseload file has none
         ];
+        var sessionMapU = buildSessionEnrollmentMap();
         var csv = columns.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',') + '\n';
         function pushRow(vals) {
+            vals['Session Enrollment'] = sessionMapU[String(vals['Student ID']).trim()] || '';
             csv += columns.map(function(col) {
                 var v = vals[col];
                 if (v === null || v === undefined) v = '';
