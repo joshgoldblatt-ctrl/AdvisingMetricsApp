@@ -1,12 +1,34 @@
 <!--
 ================================================================================
   App:          LaGuardia Advising Metrics App
-  Version:      9.1
+  Version:      9.2
   Released:     December 20, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v9.2   2026-12-20
+    - New "Appointment Period" column, the last column of both Tableau
+      exports (after Session Enrollment). Why: Josh wants the Tableau
+      workbooks to show rates as of the end of Session I, and that date
+      moves from year to year, so it is coded into the files. Values:
+      "Session I" for an appointment dated on or before the Session I end
+      date (the end date itself counts as Session I), "After Session I"
+      for a later appointment, blank for rows with no appointment or when
+      no end date is set. (appointmentPeriodFor())
+    - New "Session I end date" box under the semester selector. It
+      pre-fills from the built-in advising calendar: the last day of the
+      "Early / before Session I" period (12/19/2025 for FA25, 6/16/2026
+      for SP26, 12/20/2026 for FA26). Josh can change it; a changed date is
+      remembered in the browser separately for each semester
+      (localStorage key advisingMetrics.sessionIEnd.<SEM>) and "Use
+      calendar date" clears it. Semesters with no calendar periods (FA24,
+      SP25, or any semester not in ADVISING_CALENDAR) start blank. The
+      override affects only the Appointment Period column; Advising Period
+      still follows the calendar, so with an override the two columns can
+      disagree, and the note under the box says so.
+    - On-screen analysis is unchanged: the column only labels appointments
+      in the exports and removes nothing. Older exports union as null.
   v9.1   2026-12-20
     - Session Enrollment picker, added to the bar above the results next
       to Population and Advisor Assignment. Why: Josh wants to see advising
@@ -517,7 +539,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Advising Metrics App - Version 9.1</title>
+    <title>LaGuardia Advising Metrics App - Version 9.2</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -799,7 +821,7 @@ input[type=checkbox]{accent-color:var(--ink)}
                     <p class="subtitle">Advising coverage by office and advisor from a caseload file and a Navigate appointment report, with Tableau exports.</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>9.1</span>
+                    <b>Version:</b><span>9.2</span>
                     <b>Released:</b><span>December 20, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
@@ -814,6 +836,10 @@ input[type=checkbox]{accent-color:var(--ink)}
             <div id="update-history-panel" class="info-panel" style="display: none;">
 
                 <h3 style="color: var(--ink); margin: 0 0 20px 0; font-size: 18px;">Update history</h3>
+
+                <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.2 — December 20, 2026</h4>
+                <p style="margin: 0 0 4px 0;"><strong>Appointment Period column</strong> — Both Tableau exports have a new last column, <code>Appointment Period</code>: <em>Session I</em> for an appointment on or before the Session I end date, <em>After Session I</em> for a later one, and blank for rows with no appointment. In Tableau, keep <em>Session I</em> to see rates as of the end of Session I.</p>
+                <p style="margin: 0 0 4px 0;"><strong>Session I end date</strong> — A date box under the semester selector sets the cut-off. It starts from the app's advising calendar (12/20/2026 for FA26). If you change it, the app remembers your date for that semester. The on-screen analysis does not change.</p>
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.1 — December 20, 2026</h4>
                 <p style="margin: 0 0 4px 0;"><strong>Session Enrollment picker</strong> — The bar above the results has a third setting that narrows the analysis by session: <em>All students</em> (default), <em>Session I only</em>, <em>Session II only</em>, <em>Both sessions</em>, <em>Any Session I</em> (Session I only plus Both) or <em>Any Session II</em> (Session II only plus Both). It needs a caseload file from Caseload Generator 4.7 or later, which carries a <code>Session Enrollment</code> column; with older files the picker is hidden. Students marked Other session (12W, 3W1, 3W2 or PCL only) or Withdrawn appear only under All students.</p>
@@ -1026,6 +1052,7 @@ input[type=checkbox]{accent-color:var(--ink)}
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Data filters</h4>
                 <p style="margin: 0 0 8px 0;">Filters allow you to narrow the analysis to specific subsets of students or appointments. All filters are multi-select — you can pick any combination of values. When applied, the entire analysis recalculates using only the matching data. The <strong>Student Type</strong> filter operates on the caseload data and filters students by their individual Student Type value (New, Transfer, Continuing, Readmit, Not Found). This is different from the Student Type grouping used in breakout charts, which combines types into groups.</p>
+                <p style="margin: 0 0 8px 0;"><strong>Appointment Period (v9.2)</strong> — In the Tableau exports, each appointment is labelled <em>Session I</em> when its date is on or before the Session I end date shown under the semester selector, and <em>After Session I</em> when it is later. The end date itself counts as Session I. The date comes from the built-in advising calendar unless you have entered your own for that semester. Changing the date does not move the Advising Period boundaries, which always follow the calendar.</p>
                 <p style="margin: 0 0 8px 0;"><strong>Session Enrollment (v9.1)</strong> — Read from the caseload file's <code>Session Enrollment</code> column (Caseload Generator 4.7 or later), which reflects the day the Navigate export was run. <em>Session I only</em>, <em>Session II only</em> and <em>Both sessions</em> do not overlap. <em>Any Session I</em> is Session I only plus Both sessions; <em>Any Session II</em> is Session II only plus Both sessions. Students marked Withdrawn or Other session are counted only under <em>All students</em>. The Tableau exports carry the column and always include everyone.</p>
                 <p style="margin: 0 0 8px 0;"><strong>Population and Advisor Assignment (v8.15)</strong> — The bar above the results applies before the other filters. With <em>IR roster only</em>, students whose Admit Type is "Not Found" are left out. With <em>Professional advisor only</em>, Health Sciences, Paramedic, and No Assigned Office assignments are removed, so those offices do not appear and students assigned only to them are not counted. The Tableau exports always include everyone, whatever the bar shows.</p>
 
@@ -1048,6 +1075,12 @@ input[type=checkbox]{accent-color:var(--ink)}
                     <option value="27">27</option>
                 </select>
             </div>
+            <div style="display: flex; gap: 10px; margin: -4px 0 6px 0; align-items: center; flex-wrap: wrap;">
+                <label for="session1-end-date" style="font-weight: 600; color: var(--muted); font-size: 14px;">Session I end date:</label>
+                <input type="date" id="session1-end-date" onchange="onSessionIEndChange()" style="padding: 7px 10px;" />
+                <button type="button" id="session1-end-reset" class="btn btn-neutral" onclick="resetSessionIEnd()" style="display:none;">Use calendar date</button>
+            </div>
+            <div id="session1-end-note" style="margin: 0 0 15px 0; font-size: 12.5px; color: var(--muted);"></div>
             <div id="advising-calendar-note" style="margin: -6px 0 15px 0; font-size: 12.5px; color: var(--muted); background: var(--wash); border-left: 3px solid var(--ink); padding: 8px 12px;"></div>
             <div class="file-input-container">
                 <div class="file-input-group">
@@ -1547,6 +1580,79 @@ input[type=checkbox]{accent-color:var(--ink)}
         s += ' Appointments outside the window are ignored.';
         if (advisingWindowDropped.current !== null) s += ' <em>Last run: ' + advisingWindowDropped.current + ' appointment row(s) outside the window were dropped.</em>';
         return s;
+    }
+    // v9.2: Session I end date for the "Appointment Period" export column.
+    // Default = last day of the calendar's "Early / before Session I" period;
+    // an override is remembered per semester in localStorage.
+    var SESSION1_END_KEY = 'advisingMetrics.sessionIEnd.';
+    function calendarSessionIEnd(semesterLabel) {
+        var cal = getAdvisingCalendar(semesterLabel);
+        if (!cal || !cal.periods) return '';
+        for (var i = 0; i < cal.periods.length; i++) {
+            if (/before session i\b/i.test(cal.periods[i][0])) return cal.periods[i][1];
+        }
+        return '';
+    }
+    function savedSessionIEnd(semesterLabel) {
+        try { var v = window.localStorage.getItem(SESSION1_END_KEY + semesterLabel); return /^\d{4}-\d{2}-\d{2}$/.test(v || '') ? v : ''; }
+        catch (e) { return ''; }
+    }
+    function selectedSemesterCode() {
+        var termEl = document.getElementById('current-semester-term'), yearEl = document.getElementById('current-semester-year');
+        return (termEl && yearEl) ? termEl.value + yearEl.value : '';
+    }
+    function fmtIsoShort(iso) {
+        var d = parseIsoDate(iso);
+        return d ? (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear() : '';
+    }
+    // Fill the box for the selected semester: saved override, else calendar, else blank.
+    function updateSessionIEndInput() {
+        var input = document.getElementById('session1-end-date');
+        if (!input) return;
+        var sem = selectedSemesterCode();
+        var saved = savedSessionIEnd(sem), cal = calendarSessionIEnd(sem);
+        input.value = saved || cal || '';
+        var note = document.getElementById('session1-end-note'), reset = document.getElementById('session1-end-reset');
+        var txt;
+        if (saved && cal && saved !== cal) txt = 'Using your saved date for ' + sem + '. The advising calendar has ' + fmtIsoShort(cal) + ', and Advising Period still follows the calendar.';
+        else if (saved && !cal) txt = 'Using your saved date for ' + sem + '.';
+        else if (cal) txt = 'From the built-in advising calendar for ' + sem + '. Change it if Session I ended on a different day; the app will remember your date for this semester.';
+        else txt = 'No calendar date for ' + sem + '. Enter the last day of Session I, or leave it blank to export Appointment Period blank.';
+        txt += ' Appointments on or before this date are labelled Session I in the Tableau exports; later ones are labelled After Session I.';
+        if (note) note.textContent = txt;
+        if (reset) reset.style.display = (saved && saved !== cal) ? '' : 'none';
+    }
+    function onSessionIEndChange() {
+        var input = document.getElementById('session1-end-date');
+        var sem = selectedSemesterCode(), v = input ? input.value : '', cal = calendarSessionIEnd(sem);
+        try {
+            if (v && v !== cal) window.localStorage.setItem(SESSION1_END_KEY + sem, v);
+            else window.localStorage.removeItem(SESSION1_END_KEY + sem);
+        } catch (e) { /* storage unavailable: the date still applies to this run */ }
+        if (v) {
+            var keep = v; updateSessionIEndInput(); input.value = keep;
+        } else if (!cal) {
+            updateSessionIEndInput();
+        } else {
+            // cleared while a calendar date exists: export blank for this run only
+            var note = document.getElementById('session1-end-note');
+            if (note) note.textContent = 'No date set, so Appointment Period will export blank. The calendar date for ' + sem + ' is ' + fmtIsoShort(cal) + '.';
+            var reset = document.getElementById('session1-end-reset'); if (reset) reset.style.display = '';
+        }
+    }
+    function resetSessionIEnd() {
+        try { window.localStorage.removeItem(SESSION1_END_KEY + selectedSemesterCode()); } catch (e) {}
+        updateSessionIEndInput();
+    }
+    // The cut-off in effect right now (what the box shows).
+    function getSessionIEndDate() {
+        var input = document.getElementById('session1-end-date');
+        return input && input.value ? parseIsoDate(input.value) : null;
+    }
+    function appointmentPeriodFor(dateObj, endDate) {
+        if (!dateObj || !endDate || isNaN(dateObj.getTime())) return '';
+        var day = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        return day <= endDate ? 'Session I' : 'After Session I';
     }
     function updateAdvisingCalendarNote() {
         var el = document.getElementById('advising-calendar-note');
@@ -2134,8 +2240,9 @@ input[type=checkbox]{accent-color:var(--ink)}
         // v8.11: advising calendar note under the semester selector.
         try {
             updateAdvisingCalendarNote();
-            document.getElementById('current-semester-term').addEventListener('change', function(){ advisingWindowDropped.current = null; updateAdvisingCalendarNote(); });
-            document.getElementById('current-semester-year').addEventListener('change', function(){ advisingWindowDropped.current = null; updateAdvisingCalendarNote(); });
+            updateSessionIEndInput(); // v9.2
+            document.getElementById('current-semester-term').addEventListener('change', function(){ advisingWindowDropped.current = null; updateAdvisingCalendarNote(); updateSessionIEndInput(); });
+            document.getElementById('current-semester-year').addEventListener('change', function(){ advisingWindowDropped.current = null; updateAdvisingCalendarNote(); updateSessionIEndInput(); });
         } catch (e) { console.warn('Advising calendar note not initialized', e); }
         
         if (typeof Papa === 'undefined') {
@@ -8399,6 +8506,7 @@ function exportForTableauCore() {
         var caseloadCols = idx.caseloadCols;
         var apptCols = idx.apptCols;
         var currentSemester = getCurrentSemesterLabel();
+        var sessionIEndMain = getSessionIEndDate(); // v9.2
 
         // Locate optional columns
         var keys0 = Object.keys(filteredData[0]);
@@ -8754,6 +8862,7 @@ function exportForTableauCore() {
                                 'Semester Start Date': semStartStr,
                                 'Semester End Date': semEndStr,
                                 'Advising Period': advisingPeriodFor(apptDateObj, currentSemester),
+                                'Appointment Period': appointmentPeriodFor(apptDateObj, sessionIEndMain), // v9.2
                                 'Appointment Location': apptLoc,
                                 'Appointment Staff Name': apptStaffName,
                                 'Appointment Staff ID': apptStaffId,
@@ -8794,7 +8903,8 @@ function exportForTableauCore() {
             'Enrollment Term',
             'Has U Service',
             'U Services',
-            'Session Enrollment' // v9.1: last column; blank when the caseload file has none
+            'Session Enrollment', // v9.1: blank when the caseload file has none
+            'Appointment Period'  // v9.2: last column; Session I / After Session I / blank
         ];
         var sessionMapMain = buildSessionEnrollmentMap();
 
@@ -8864,6 +8974,7 @@ function exportUServicesForTableauCore() {
             alert('Could not find a Reported Services column in the appointment data.');
             return;
         }
+        var sessionIEndU = getSessionIEndDate(); // v9.2
         var uDateCol = apptCols && apptCols.date ? apptCols.date : findColumn(apptKeys0, ['Reported Start Date', 'Start Date', 'Date', 'Appointment Date', 'Schedule Date']);
         var uSemStart = getSemesterStartDate(currentSemester);
         var uSemEnd = getSemesterEndDate(currentSemester);
@@ -8956,6 +9067,7 @@ function exportUServicesForTableauCore() {
                         date: aDateStr,
                         week: aWeek,
                         period: advisingPeriodFor(aDateObj, currentSemester),
+                        apptPeriod: appointmentPeriodFor(aDateObj, sessionIEndU), // v9.2
                         fromAssigned: fromAssigned
                     });
                 }
@@ -8969,7 +9081,8 @@ function exportUServicesForTableauCore() {
             'Semester Start Date', 'Semester End Date', 'Advising Period',
             'Received From Assigned Advisor',
             'Next Semester Enrollment Status', 'Enrolled Next Semester', 'Enrollment Term',
-            'Session Enrollment' // v9.1: last column; blank when the caseload file has none
+            'Session Enrollment', // v9.1: blank when the caseload file has none
+            'Appointment Period'  // v9.2: last column; Session I / After Session I / blank
         ];
         var sessionMapU = buildSessionEnrollmentMap();
         var csv = columns.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',') + '\n';
@@ -9008,6 +9121,7 @@ function exportUServicesForTableauCore() {
                             'Semester End Date': uEndStr,
                             'Advising Period': pairRows[pr].period,
                             'Received From Assigned Advisor': pairRows[pr].fromAssigned ? 'Yes' : 'No',
+                            'Appointment Period': pairRows[pr].apptPeriod, // v9.2
                             'Next Semester Enrollment Status': nextSemStatusVal,
                             'Enrolled Next Semester': enrolledNextVal,
                             'Enrollment Term': enrollmentIdSet ? enrollmentTermLabel : ''
