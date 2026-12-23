@@ -1,12 +1,30 @@
 <!--
 ================================================================================
   App:          LaGuardia Advising Metrics App
-  Version:      9.3
-  Released:     December 22, 2026
+  Version:      9.4
+  Released:     December 23, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v9.4   2026-12-23
+    - Students marked "Left Out of Rates" = Yes no longer go into the two
+      Tableau exports. Why: Josh checked a sample and they had fully
+      dropped, so he asked why they should be in the Tableau files behind
+      a filter at all (Dec 23, 2026). They stay in the caseload file, and
+      the locked Checkpoints copies hold the earlier snapshots. No Tableau
+      filter is needed. exportFilteredData now skips them, so the exports
+      and the on-screen analysis leave out the same students.
+    - The "Left Out of Rates" column is no longer written to the Tableau
+      exports, since every exported student would be "No". The exports end
+      with five columns: On IR List: Session I Census, On IR List: End of
+      Session I, On IR List: Session II Census, On IR List: End of
+      Semester, IR List History (IR_HISTORY_EXPORT_COLUMNS).
+    - Appointments of left-out students drop out with them, as they do
+      for any student who is not in the caseload file.
+    - On-screen numbers are unchanged from 9.3. With a caseload file from
+      generator 4.8 the Tableau exports match 9.2 row for row, plus the
+      five columns.
   v9.3   2026-12-22
     - IR list history. Why: the official IR list changes during the
       semester, and Caseload Generator 4.8 now records who was on it at each
@@ -567,7 +585,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Advising Metrics App - Version 9.3</title>
+    <title>LaGuardia Advising Metrics App - Version 9.4</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -849,8 +867,8 @@ input[type=checkbox]{accent-color:var(--ink)}
                     <p class="subtitle">Advising coverage by office and advisor from a caseload file and a Navigate appointment report, with Tableau exports.</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>9.3</span>
-                    <b>Released:</b><span>December 22, 2026</span>
+                    <b>Version:</b><span>9.4</span>
+                    <b>Released:</b><span>December 23, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
             </div>
@@ -865,9 +883,12 @@ input[type=checkbox]{accent-color:var(--ink)}
 
                 <h3 style="color: var(--ink); margin: 0 0 20px 0; font-size: 18px;">Update history</h3>
 
+                <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.4 — December 23, 2026</h4>
+                <p style="margin: 0 0 4px 0;"><strong>Left-out students stay out of Tableau</strong> — Students marked <code>Left Out of Rates</code> = Yes in the caseload file are no longer written to the Tableau exports, so the exports and the on-screen numbers cover the same students and Tableau needs no filter. The students remain in the caseload file. The exports no longer carry the <code>Left Out of Rates</code> column and now end with the four <code>On IR List</code> columns and <code>IR List History</code>.</p>
+
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.3 — December 22, 2026</h4>
-                <p style="margin: 0 0 4px 0;"><strong>IR list history</strong> — Caseload files from Caseload Generator 4.8 or later record who was on the official IR list at each checkpoint (Session I Census, End of Session I, Session II Census, End of Semester). Both Tableau exports now end with those four Yes/No columns, <code>IR List History</code> and <code>Left Out of Rates</code>.</p>
-                <p style="margin: 0 0 4px 0;"><strong>Students left out of rates</strong> — Students who left the IR list and are no longer in Navigate stay in the caseload file with <code>Left Out of Rates</code> = Yes. The app leaves them out of every on-screen number and report. The Tableau exports still include them, so exclude <em>Yes</em> in Tableau to match the app. Caseload files without the column work as before.</p>
+                <p style="margin: 0 0 4px 0;"><strong>IR list history</strong> — Caseload files from Caseload Generator 4.8 or later record who was on the official IR list at each checkpoint (Session I Census, End of Session I, Session II Census, End of Semester). Both Tableau exports now end with those four Yes/No columns and <code>IR List History</code> (9.3 also wrote <code>Left Out of Rates</code>).</p>
+                <p style="margin: 0 0 4px 0;"><strong>Students left out of rates</strong> — Students who left the IR list and are no longer in Navigate stay in the caseload file with <code>Left Out of Rates</code> = Yes. The app leaves them out of every on-screen number and report. (In 9.3 the Tableau exports still included them; 9.4 leaves them out there too.) Caseload files without the column work as before.</p>
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.2 — December 20, 2026</h4>
                 <p style="margin: 0 0 4px 0;"><strong>Appointment Period column</strong> — Both Tableau exports have a new last column, <code>Appointment Period</code>: <em>Session I</em> for an appointment on or before the Session I end date, <em>After Session I</em> for a later one, and blank for rows with no appointment. In Tableau, keep <em>Session I</em> to see rates as of the end of Session I.</p>
@@ -1084,7 +1105,7 @@ input[type=checkbox]{accent-color:var(--ink)}
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Data filters</h4>
                 <p style="margin: 0 0 8px 0;">Filters allow you to narrow the analysis to specific subsets of students or appointments. All filters are multi-select — you can pick any combination of values. When applied, the entire analysis recalculates using only the matching data. The <strong>Student Type</strong> filter operates on the caseload data and filters students by their individual Student Type value (New, Transfer, Continuing, Readmit, Not Found). This is different from the Student Type grouping used in breakout charts, which combines types into groups.</p>
-                <p style="margin: 0 0 8px 0;"><strong>Left Out of Rates (v9.3)</strong> — Caseload files from Caseload Generator 4.8 or later can include students who left the IR list and are no longer in Navigate, marked <code>Left Out of Rates</code> = Yes. They are never counted on screen, whatever the settings above show, and they stay in the Tableau exports with that column so Tableau can show any checkpoint.</p>
+                <p style="margin: 0 0 8px 0;"><strong>Left Out of Rates (v9.3, v9.4)</strong> — Caseload files from Caseload Generator 4.8 or later can include students who left the IR list and are no longer in Navigate, marked <code>Left Out of Rates</code> = Yes. They are never counted on screen, whatever the settings above show, and since 9.4 they are not written to the Tableau exports either.</p>
                 <p style="margin: 0 0 8px 0;"><strong>Appointment Period (v9.2)</strong> — In the Tableau exports, each appointment is labelled <em>Session I</em> when its date is on or before the Session I end date shown under the semester selector, and <em>After Session I</em> when it is later. The end date itself counts as Session I. The date comes from the built-in advising calendar unless you have entered your own for that semester. Changing the date does not move the Advising Period boundaries, which always follow the calendar.</p>
                 <p style="margin: 0 0 8px 0;"><strong>Session Enrollment (v9.1)</strong> — Read from the caseload file's <code>Session Enrollment</code> column (Caseload Generator 4.7 or later), which reflects the day the Navigate export was run. <em>Session I only</em>, <em>Session II only</em> and <em>Both sessions</em> do not overlap. <em>Any Session I</em> is Session I only plus Both sessions; <em>Any Session II</em> is Session II only plus Both sessions. Students marked Withdrawn or Other session are counted only under <em>All students</em>. The Tableau exports carry the column and always include everyone.</p>
                 <p style="margin: 0 0 8px 0;"><strong>Population and Advisor Assignment (v8.15)</strong> — The bar above the results applies before the other filters. With <em>IR roster only</em>, students whose Admit Type is "Not Found" are left out. With <em>Professional advisor only</em>, Health Sciences, Paramedic, and No Assigned Office assignments are removed, so those offices do not appear and students assigned only to them are not counted. The Tableau exports always include everyone, whatever the bar shows.</p>
@@ -1796,8 +1817,8 @@ input[type=checkbox]{accent-color:var(--ink)}
     var IR_HISTORY_EXPORT_COLUMNS = [
         'On IR List: Session I Census', 'On IR List: End of Session I',
         'On IR List: Session II Census', 'On IR List: End of Semester',
-        'IR List History', 'Left Out of Rates'
-    ];
+        'IR List History'
+    ]; // v9.4: 'Left Out of Rates' is no longer exported; left-out students are not in the exports
     var leftOutCount = 0; // students dropped by the Left Out of Rates rule in the last run
     function isLeftOutOfRates(row, cols) {
         if (!cols.leftOut) return false;
@@ -1893,13 +1914,13 @@ input[type=checkbox]{accent-color:var(--ink)}
         if (!note) return;
         var shown = filteredData ? filteredData.length : 0;
         var total = exportFilteredData ? exportFilteredData.length : 0;
-        var txt = 'Showing ' + shown.toLocaleString() + ' of ' + total.toLocaleString() + ' students in the caseload file';
-        if (caseloadData && exportFilteredData && exportFilteredData.length !== caseloadData.length) txt += ' (after the other filters)';
+        var txt = 'Showing ' + shown.toLocaleString() + ' of ' + total.toLocaleString() + (leftOutCount > 0 ? ' counted students in the caseload file' : ' students in the caseload file');
+        if (caseloadData && exportFilteredData && exportFilteredData.length + leftOutCount !== caseloadData.length) txt += ' (after the other filters)';
         txt += '. Tableau exports always include all ' + total.toLocaleString() + '.';
         if (leftOutCount > 0) {
             txt += ' ' + leftOutCount.toLocaleString() + (leftOutCount === 1 ? ' student is' : ' students are') +
                 ' marked Left Out of Rates in the caseload file (no longer on the IR list or in Navigate) and ' +
-                (leftOutCount === 1 ? 'is' : 'are') + ' not counted here under any setting.';
+                (leftOutCount === 1 ? 'is' : 'are') + ' not counted here or in the Tableau exports.';
         }
         if (caseloadData && caseloadData.length && !getColumnMappings(caseloadData[0]).studentType) {
             txt += ' This caseload file has no Admit Type column, so the Population setting has no effect.';
@@ -1939,7 +1960,7 @@ input[type=checkbox]{accent-color:var(--ink)}
     // v8.15: the Tableau exports always cover the full population. Swap in the
     // untoggled rows (and matching indexes) for the duration of the export.
     function withFullPopulation(fn) {
-        if (!filteredData || !idx || !exportFilteredData || (populationMode === 'all' && advisorScopeMode === 'all' && sessionMode === 'all' && leftOutCount === 0)) return fn();
+        if (!filteredData || !idx || !exportFilteredData || (populationMode === 'all' && advisorScopeMode === 'all' && sessionMode === 'all')) return fn();
         var fd = filteredData, ix = idx;
         try {
             filteredData = exportFilteredData;
@@ -3199,8 +3220,9 @@ input[type=checkbox]{accent-color:var(--ink)}
                         }
                         
                         if (include) {
+                            // v9.4: left-out students go into neither the analysis nor the Tableau exports
+                            if (isLeftOutOfRates(row, caseloadCols)) { leftOutCount++; continue; }
                             exportFilteredData.push(row);
-                            if (isLeftOutOfRates(row, caseloadCols)) leftOutCount++; // v9.3
                             var scopedRow = applyPopulationToggles(row, caseloadCols); // v8.15
                             if (scopedRow) filteredData.push(scopedRow);
                         }
@@ -8991,7 +9013,7 @@ function exportForTableauCore() {
             'U Services',
             'Session Enrollment', // v9.1: blank when the caseload file has none
             'Appointment Period'  // v9.2: Session I / After Session I / blank
-        ].concat(IR_HISTORY_EXPORT_COLUMNS); // v9.3: last six columns; blank when the caseload file has none
+        ].concat(IR_HISTORY_EXPORT_COLUMNS); // v9.3/9.4: last five columns; blank when the caseload file has none
         var sessionMapMain = buildSessionEnrollmentMap();
         var irHistoryMapMain = buildIrHistoryMap();
 
@@ -9171,7 +9193,7 @@ function exportUServicesForTableauCore() {
             'Next Semester Enrollment Status', 'Enrolled Next Semester', 'Enrollment Term',
             'Session Enrollment', // v9.1: blank when the caseload file has none
             'Appointment Period'  // v9.2: Session I / After Session I / blank
-        ].concat(IR_HISTORY_EXPORT_COLUMNS); // v9.3: last six columns; blank when the caseload file has none
+        ].concat(IR_HISTORY_EXPORT_COLUMNS); // v9.3/9.4: last five columns; blank when the caseload file has none
         var sessionMapU = buildSessionEnrollmentMap();
         var irHistoryMapU = buildIrHistoryMap();
         var csv = columns.map(function(c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(',') + '\n';
