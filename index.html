@@ -1,12 +1,35 @@
 <!--
 ================================================================================
   App:          LaGuardia Advising Metrics App
-  Version:      9.4
+  Version:      9.5
   Released:     December 23, 2026
   Developed by: Josh Goldblatt using Claude
 ================================================================================
   CHANGELOG (most recent first)
 --------------------------------------------------------------------------------
+  v9.5   2026-12-23
+    - Spring 2027 added to the advising calendar (ADVISING_CALENDAR 'SP27').
+      Why: SP27 was missing, so an SP27 run would have fallen back to the
+      legacy rule (weeks from 3/1, nothing dropped, blank Advising Period,
+      blank Session I end date). Dates from Josh's calendar of Dec 23, 2026:
+      window starts 3/10/2027 (the day after the 3/9 add/drop deadline);
+      Session I ends 6/16/2027; Mid ends 8/15/2027 (end of semester).
+    - PLACEHOLDERS in the SP27 entry, approved by Josh on Dec 23, 2026 until
+      the real dates are set: fall registration opens 4/28/2027 (Josh:
+      "end of april/early may"); Fall 2027 classes start 9/13/2027 and its
+      add/drop deadline is 9/19/2027 (no Fall 2027 dates exist yet; these
+      mirror Fall 2026). They set the Early boundary, the end of Late, the
+      Add/drop period and the window end. The notice under the semester
+      selector says so (new optional "note" field on a calendar entry).
+      UPDATE the SP27 entry when Josh has the real dates.
+    - FA26 window now ends 3/9/2027 instead of 3/8/2027, and its Add/drop
+      period is 3/3-3/9. Why: Josh's calendar puts the Spring 2027 add/drop
+      deadline on Tue 3/9/2027, and every window ends on the next term's
+      add/drop deadline (Josh confirmed Dec 23, 2026). Effect: an FA26
+      appointment dated 3/9/2027 is now kept (Advising Period "Add/drop")
+      instead of dropped. Nothing dated before 3/9/2027 changes.
+    - No other logic changed. For FA24, SP25, FA25 and SP26, and for FA26
+      data through 3/8/2027, results match 9.4.
   v9.4   2026-12-23
     - Students marked "Left Out of Rates" = Yes no longer go into the two
       Tableau exports. Why: Josh checked a sample and they had fully
@@ -177,7 +200,7 @@
   v8.12  2026-10-07
     - ADVISING_CALENDAR extended: FA24 (9/12/2024-3/12/2025) and SP25
       (3/13/2025-9/15/2025) with the window only (no timing periods, so
-      Advising Period exports blank for them); FA26 (9/21/2026-3/8/2027)
+      Advising Period exports blank for them); FA26 (9/21/2026-3/8/2027; end corrected to 3/9/2027 in v9.5)
       with periods and registration opening 11/10/2026.
     - Previous-semester comparison removed from the UI (upload section,
       semester pickers, file handlers, "with Comparison" button text).
@@ -585,7 +608,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LaGuardia Advising Metrics App - Version 9.4</title>
+    <title>LaGuardia Advising Metrics App - Version 9.5</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -867,7 +890,7 @@ input[type=checkbox]{accent-color:var(--ink)}
                     <p class="subtitle">Advising coverage by office and advisor from a caseload file and a Navigate appointment report, with Tableau exports.</p>
                 </div>
                 <div class="meta-box">
-                    <b>Version:</b><span>9.4</span>
+                    <b>Version:</b><span>9.5</span>
                     <b>Released:</b><span>December 23, 2026</span>
                     <b>Developed by:</b><span>Josh Goldblatt using Claude</span>
                 </div>
@@ -882,6 +905,10 @@ input[type=checkbox]{accent-color:var(--ink)}
             <div id="update-history-panel" class="info-panel" style="display: none;">
 
                 <h3 style="color: var(--ink); margin: 0 0 20px 0; font-size: 18px;">Update history</h3>
+
+                <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.5 — December 23, 2026</h4>
+                <p style="margin: 0 0 4px 0;"><strong>Spring 2027 calendar</strong> — SP27 now has an advising window (3/10/2027–9/19/2027), advising periods and a Session I end date (6/16/2027). Three of its dates are placeholders until the real ones are set: fall registration opening (4/28/2027), the first day of Fall 2027 classes (9/13/2027) and the Fall 2027 add/drop deadline (9/19/2027). The notice under the semester selector says so.</p>
+                <p style="margin: 0 0 4px 0;"><strong>Fall 2026 window end</strong> — The FA26 window now ends on 3/9/2027, the Spring 2027 add/drop deadline, instead of 3/8/2027. An FA26 appointment dated 3/9/2027 is now counted, in the Add/drop period. Nothing earlier changes.</p>
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Version 9.4 — December 23, 2026</h4>
                 <p style="margin: 0 0 4px 0;"><strong>Left-out students stay out of Tableau</strong> — Students marked <code>Left Out of Rates</code> = Yes in the caseload file are no longer written to the Tableau exports, so the exports and the on-screen numbers cover the same students and Tableau needs no filter. The students remain in the caseload file. The exports no longer carry the <code>Left Out of Rates</code> column and now end with the four <code>On IR List</code> columns and <code>IR List History</code>.</p>
@@ -1048,8 +1075,8 @@ input[type=checkbox]{accent-color:var(--ink)}
                 <h3 style="color: var(--ink); margin: 0 0 15px 0; font-size: 18px;">Calculation methodology</h3>
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Advising calendar (v8.11)</h4>
-                <p style="margin: 0 0 8px 0;">Each semester has a built-in advising window that follows the add/drop cadence rather than the academic calendar: <strong>FA24</strong> 9/12/2024–3/12/2025; <strong>SP25</strong> 3/13/2025–9/15/2025; <strong>FA25</strong> 9/16/2025–3/10/2026 (registration opens 11/5/2025); <strong>SP26</strong> 3/11/2026–9/20/2026 (registration opens 4/29/2026); <strong>FA26</strong> 9/21/2026–3/8/2027 (registration opens 11/10/2026). Appointments dated outside the window are ignored by every table and export, so the app behaves as if the appointment file had been trimmed to the window. "Semester Week Number" is counted in 7-day blocks from the window start (week 1 = the first seven days).</p>
-                <p style="margin: 0 0 8px 0;">Each appointment is also assigned an <strong>Advising Period</strong>: Early / prior to reg (window start to the day before registration opens), Early / before Session I, Mid, Late (the weeks leading up to classes), and Add/drop. FA25 boundaries: 9/16–11/4, 11/5–12/19, 12/20–2/14, 2/15–3/3, 3/4–3/10. SP26 boundaries: 3/11–4/28, 4/29–6/16, 6/17–8/15, 8/16–9/13, 9/14–9/20. FA26 boundaries: 9/21–11/9, 11/10–12/20, 12/21–2/15, 2/16–3/2, 3/3–3/8. FA24 and SP25 have the window only, so their Advising Period is blank.</p>
+                <p style="margin: 0 0 8px 0;">Each semester has a built-in advising window that follows the add/drop cadence rather than the academic calendar: <strong>FA24</strong> 9/12/2024–3/12/2025; <strong>SP25</strong> 3/13/2025–9/15/2025; <strong>FA25</strong> 9/16/2025–3/10/2026 (registration opens 11/5/2025); <strong>SP26</strong> 3/11/2026–9/20/2026 (registration opens 4/29/2026); <strong>FA26</strong> 9/21/2026–3/9/2027 (registration opens 11/10/2026); <strong>SP27</strong> 3/10/2027–9/19/2027 (registration opens 4/28/2027; the registration date and the window end are placeholders). Appointments dated outside the window are ignored by every table and export, so the app behaves as if the appointment file had been trimmed to the window. "Semester Week Number" is counted in 7-day blocks from the window start (week 1 = the first seven days).</p>
+                <p style="margin: 0 0 8px 0;">Each appointment is also assigned an <strong>Advising Period</strong>: Early / prior to reg (window start to the day before registration opens), Early / before Session I, Mid, Late (the weeks leading up to classes), and Add/drop. FA25 boundaries: 9/16–11/4, 11/5–12/19, 12/20–2/14, 2/15–3/3, 3/4–3/10. SP26 boundaries: 3/11–4/28, 4/29–6/16, 6/17–8/15, 8/16–9/13, 9/14–9/20. FA26 boundaries: 9/21–11/9, 11/10–12/20, 12/21–2/15, 2/16–3/2, 3/3–3/9. SP27 boundaries: 3/10–4/27, 4/28–6/16, 6/17–8/15, 8/16–9/12, 9/13–9/19 (4/28, 9/13 and 9/19 are placeholders). FA24 and SP25 have the window only, so their Advising Period is blank.</p>
                 <p style="margin: 0 0 8px 0;">Semesters with no calendar entry use the earlier definition: Fall weeks count from 9/1 and Spring weeks from 3/1, no appointments are dropped, and the Advising Period column is blank. A notice under the semester selector says which rule is in effect.</p>
 
                 <h4 style="color: var(--ink); margin: 20px 0 8px 0; border-bottom: 1px solid var(--line); padding-bottom: 5px;">Student type grouping</h4>
@@ -1550,14 +1577,28 @@ input[type=checkbox]{accent-color:var(--ink)}
             ]
         },
         'FA26': {
-            start: '2026-09-21', end: '2027-03-08', registrationOpens: '2026-11-10',
+            start: '2026-09-21', end: '2027-03-09', registrationOpens: '2026-11-10', // v9.5: end was 3/8
             periods: [
                 ['Early / prior to reg', '2026-11-09'],
                 ['Early / before Session I', '2026-12-20'],
                 ['Mid', '2027-02-15'],
                 ['Late', '2027-03-02'],
-                ['Add/drop', '2027-03-08']
+                ['Add/drop', '2027-03-09']
             ]
+        },
+        // v9.5: SP27 from Josh's calendar of Dec 23, 2026. PLACEHOLDERS until Josh has the
+        // real dates: registrationOpens 4/28/2027, Fall 2027 first day 9/13/2027 (so Late
+        // ends 9/12) and Fall 2027 add/drop deadline 9/19/2027 (Add/drop and window end).
+        'SP27': {
+            start: '2027-03-10', end: '2027-09-19', registrationOpens: '2027-04-28',
+            periods: [
+                ['Early / prior to reg', '2027-04-27'],
+                ['Early / before Session I', '2027-06-16'],
+                ['Mid', '2027-08-15'],
+                ['Late', '2027-09-12'],
+                ['Add/drop', '2027-09-19']
+            ],
+            note: 'Placeholder dates: registration opening (4/28/2027), Late end (9/12/2027) and the window end (9/19/2027) are estimates until the real dates are set.'
         }
     };
     function parseIsoDate(s) {
@@ -1632,6 +1673,7 @@ input[type=checkbox]{accent-color:var(--ink)}
             s += ' · no timing periods defined for this semester (Advising Period exports blank).';
         }
         s += ' Appointments outside the window are ignored.';
+        if (cal.note) s += ' <strong>' + cal.note + '</strong>'; // v9.5
         if (advisingWindowDropped.current !== null) s += ' <em>Last run: ' + advisingWindowDropped.current + ' appointment row(s) outside the window were dropped.</em>';
         return s;
     }
